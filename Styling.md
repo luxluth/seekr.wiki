@@ -26,7 +26,7 @@ For example, you can make the background transparent:
 
 <div align="center">
 
-![Base elements](https://github.com/luxluth/fsearch/assets/74856540/bfebfd9e-cdd3-42bc-b0b9-0bc9e1ea72d1)
+![Base elements](./assets/Base elements.svg)
 
 *fig.1 - Figure of the base view*
 
@@ -65,6 +65,6 @@ My personal configuration looks like this:
     font-style: italic;
 }
 ``` 
-![2023-10-24-233020](https://github.com/luxluth/fsearch/assets/74856540/a73edb36-f6fb-44db-be44-d4675b194a81)
+![2023-10-24-233020](./assets/2023-10-24-233020.png)
 
 
