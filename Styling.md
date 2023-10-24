@@ -26,7 +26,7 @@ For example, you can make the background transparent:
 
 <div align="center">
 
-![Base elements](./assets/Base elements.svg)
+![Base elements](./assets/base-elements.svg)
 
 *fig.1 - Figure of the base view*
 
