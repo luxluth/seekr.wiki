@@ -1,70 +1,174 @@
-## How to style the components ?
+# UI Layout Visual Reference
 
-Styling the fsearch app is quite simple. The app reads on launch the `$XDG_CONFIG_HOME/fsearch/style.css` or `$HOME/.config/fsearch/style.css`. If the css is not found in these folder, the application will be unstyled.
+This document provides ASCII diagrams of the `seekr` user interface structure to assist with theming and development.
 
-> Being a gtk app, the css specs can be found here [https://docs.gtk.org/gtk4/css-overview.html](https://docs.gtk.org/gtk4/css-overview.html) and there [https://docs.gtk.org/gtk4/css-properties.html](https://docs.gtk.org/gtk4/css-properties.html)
+**Legend:**
 
-## Application Structure
+- `[ ]` represents a Widget container or element.
+- `name` indicates the CSS node name (e.g., `window`).
+- `.class` indicates a CSS class (e.g., `.has_input`).
 
-Which elements to target ? Let's begin by the simple state of fsearch.
+## 1. Main Window Structure
 
-### Base component
+The root container holds the shell, which vertically stacks the input area and the results scroll view.
 
-#### The application window
-
-The outer of the app has the selectors class of `.application`, you can change the app default background with this class.
-
-For example, you can make the background transparent:
-
-```css
-.application {
-    background: transparent;
-}
+```text
++-----------------------------------------------------------+
+| window  (.is_layer, .gnome, etc.)                         |
+| +-------------------------------------------------------+ |
+| | shell (GtkBox: vertical)                              | |
+| |                                                       | |
+| |  +-------------------------------------------------+  | |
+| |  | Overlay                                         |  | |
+| |  | +---------------------------------------------+ |  | |
+| |  | | completionBox                               | |  | |
+| |  | | [ completionLabel ]                         | |  | |
+| |  | +---------------------------------------------+ |  | |
+| |  | +---------------------------------------------+ |  | |
+| |  | | inputBox (.macro_mode)                      | |  | |
+| |  | | +-----------+ +---------------------------+ | |  | |
+| |  | | | macroHint | | input (.has_input)        | | |  | |
+| |  | | | (.sh...)  | | [ "Search..." ]           | | |  | |
+| |  | | +-----------+ +---------------------------+ | |  | |
+| |  | +---------------------------------------------+ |  | |
+| |  +-------------------------------------------------+  | |
+| |                                                       | |
+| |  +-------------------------------------------------+  | |
+| |  | resultBox (GtkScrolledWindow)                   |  | |
+| |  | +---------------------------------------------+ |  | |
+| |  | | GtkBox (vertical)                           | |  | |
+| |  | |                                             | |  | |
+| |  | |  [ ... Dynamic Content ... ]                | |  | |
+| |  | |                                             | |  | |
+| |  | +---------------------------------------------+ |  | |
+| |  +-------------------------------------------------+  | |
+| +-------------------------------------------------------+ |
++-----------------------------------------------------------+
 ```
 
-#### The application Box
+## 2. Result Items
 
-<div align="center">
+### Application Entry
 
-![Base elements](./assets/base-elements.svg)
+Used for launching applications.
 
-*fig.1 - Figure of the base view*
+```text
++-----------------------------------------------------------+
+| entry (.focused) (GtkButton)                              |
+| +-------------------------------------------------------+ |
+| | GtkBox (horizontal)                                   | |
+| | +-----------+  +------------------------------------+ | |
+| | | entryIcon |  | entryLabels (vertical)             | | |
+| | | [ IMAGE ] |  | +--------------------------------+ | | |
+| | |           |  | | entryName      "Firefox"       | | | |
+| | |           |  | +--------------------------------+ | | |
+| | |           |  | +--------------------------------+ | | |
+| | |           |  | | entryDescription "Web Browser" | | | |
+| | |           |  | +--------------------------------+ | | |
+| | +-----------+  +------------------------------------+ | |
+| +-------------------------------------------------------+ |
++-----------------------------------------------------------+
+```
 
-</div>
+### File Entry
 
-The `#EntryBox` element is the root of all other elements like (fig.1): 
-- `#EntryInput` which is the application entry (1)
-- `#Tip` that is a Label that throws some tips at you (2)
+Used for local file search results.
 
-My personal configuration looks like this:
+```text
++-----------------------------------------------------------+
+| file (.focused) (GtkButton)                               |
+| +-------------------------------------------------------+ |
+| | GtkBox (horizontal)                                   | |
+| | +----------+  +-------------------------------------+ | |
+| | | fileIcon |  | fileLabels (vertical)               | | |
+| | | [ ICON ] |  | +---------------------------------+ | | |
+| | |          |  | | fileName    "document.pdf"      | | | |
+| | |          |  | +---------------------------------+ | | |
+| | |          |  | +---------------------------------+ | | |
+| | |          |  | | fileDetails "2.5MB | 10/10/23"  | | | |
+| | |          |  | +---------------------------------+ | | |
+| | +----------+  +-------------------------------------+ | |
+| +-------------------------------------------------------+ |
++-----------------------------------------------------------+
+```
 
-```css
-#EntryBox {
-    font-family: "Product Sans", sans-serif;
-    background: rgba(40, 40, 40, 0.95);
-    padding: 0.5em;
-}
+### Math Result
 
-#EntryInput {
-    all: unset;
-    background: rgba(0, 0, 0, 0);
-    color: #d5c4a1;
-    font-size: 1.2em;
-    font-weight: 900;
-    caret-color: #d5c4a1;
-}
+Displayed for calculator expressions.
 
+```text
++-----------------------------------------------------------+
+| mathResult                                                |
+| +-------------------------------------------------------+ |
+| | .head                                                 | |
+| | [ .eval_icon ] [ Label: "Expression Evaluation" ]     | |
+| +-------------------------------------------------------+ |
+| | .answer_box                                           | |
+| | +---------------------------------------------------+ | |
+| | | .answer                                           | | |
+| | | [ "42" ]                                          | | |
+| | +---------------------------------------------------+ | |
+| +-------------------------------------------------------+ |
++-----------------------------------------------------------+
+```
 
-#EntryInput placeholder {
-    color: rgba(213, 196, 161, 0.5);
-}
+## 3. Plugin Widgets
 
-#Tip {
-    color: #d5c4a1;
-    font-size: .9em;
-    font-style: italic;
-}
-``` 
-![2023-10-24-233020](./assets/2023-10-24-233020.png)
+Plugins render their content into a specific container.
 
+```text
++-----------------------------------------------------------+
+| pluginsBox                                                |
+|                                                           |
+|  [ GtkSpinner (.processing, .<plugin_name>) ]             |
+|                                                           |
+|  [ ... Specific Plugin Widget ... ]                       |
+|                                                           |
++-----------------------------------------------------------+
+```
 
+### Info Box (e.g., Dictionary)
+
+```text
++-----------------------------------------------------------+
+| infoBox (.dictionary)                                     |
+| +-------------------------------------------------------+ |
+| | Label: .info_title .title-1  "Word"                   | |
+| +-------------------------------------------------------+ |
+| | Label: .info_body  .body-1   "Definition text..."     | |
+| +-------------------------------------------------------+ |
++-----------------------------------------------------------+
+```
+
+### Console (e.g., Shell)
+
+```text
++-----------------------------------------------------------+
+| consoleBox (.shell)                                       |
+| +-------------------------------------------------------+ |
+| | GtkScrolledWindow                                     | |
+| | +---------------------------------------------------+ | |
+| | | GtkTextView: .console_view                        | | |
+| | | [ "Command output line 1..." ]                    | | |
+| | | [ "Command output line 2..." ]                    | | |
+| | +---------------------------------------------------+ | |
+| +-------------------------------------------------------+ |
++-----------------------------------------------------------+
+```
+
+### Image Grid (e.g., Image Search)
+
+```text
++-----------------------------------------------------------+
+| imageGrid (.image)                                        |
+| +-------------------------------------------------------+ |
+| | Label: .subtitle .title-2 "Found 5 images"            | |
+| +-------------------------------------------------------+ |
+| | GtkFlowBox                                            | |
+| | +-------+ +-------+ +-------+                         | |
+| | | .flat | | .flat | | .flat | ...                     | |
+| | | [IMG] | | [IMG] | | [IMG] |                         | |
+| | +-------+ +-------+ +-------+                         | |
+| +-------------------------------------------------------+ |
++-----------------------------------------------------------+
+```
